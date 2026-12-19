@@ -1,10 +1,13 @@
 {
   "manifest_version": 3,
   "name": "贰伴",
-  "version": "2.1.0",
-  "description": "微信公众号 HTML 源代码编辑器，支持源码格式化、导入、查找替换、语法高亮和手机式实时预览。",
+  "version": "2.10.3",
+  "description": "公众号正文光标处插入公式与参考文献，双击原位修改。支持上下标、转载排版修复、多尺寸预览、结尾模板与历史版本。",
   "permissions": ["storage"],
   "host_permissions": ["https://mp.weixin.qq.com/*"],
+  "web_accessible_resources": [
+    { "resources": ["icons/icon64.png"], "matches": ["https://mp.weixin.qq.com/*"] }
+  ],
   "commands": {
     "toggle-source-editor": {
       "suggested_key": {
@@ -14,23 +17,28 @@
       "description": "打开/关闭源代码编辑器"
     }
   },
-  "web_accessible_resources": [
-    {
-      "resources": ["content-main.js"],
-      "matches": ["https://mp.weixin.qq.com/*"]
-    }
-  ],
   "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "24": "icons/icon24.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
     "default_popup": "popup.html",
     "default_title": "贰伴 — 公众号源代码编辑器"
   },
   "content_scripts": [
     {
       "matches": ["https://mp.weixin.qq.com/cgi-bin/appmsg*"],
-      "js": ["lib/editor-utils.js", "content-isolated.js"],
-      "css": ["editor.css"],
-      "run_at": "document_idle",
-      "all_frames": true
+      "js": ["content-main.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://mp.weixin.qq.com/cgi-bin/appmsg*"],
+      "js": ["lib/editor-utils.js", "lib/publishing.js", "lib/reprint.js", "lib/repair.js", "lib/template-library.js", "lib/landscape.js", "lib/theme.js", "lib/ui.js", "lib/layout.js", "vendor/tex-svg.js", "lib/compose.js", "lib/insert.js", "lib/selection-format.js", "lib/component.js", "lib/compose-panel.js", "lib/highlighter.js", "lib/toolbar.js", "publishing-panel.js", "content-isolated.js"],
+      "css": ["theme.css", "editor.css", "publishing.css", "compose.css"],
+      "run_at": "document_idle"
     }
   ],
   "background": {
@@ -38,7 +46,9 @@
   },
   "icons": {
     "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
     "48": "icons/icon48.png",
+    "64": "icons/icon64.png",
     "128": "icons/icon128.png"
   }
 }

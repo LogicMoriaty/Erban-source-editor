@@ -2,125 +2,92 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>贰伴</title>
+<link rel="stylesheet" href="theme.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    width: 270px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    font-size: 13px;
-    color: #e0e0e0;
-    background: #1a1d23;
+    width: 326px;
+    background: var(--eb-panel);
+    color: var(--eb-text);
+    font: 13px/1.55 var(--eb-font);
   }
-  .header {
-    padding: 14px 18px;
-    background: linear-gradient(135deg, #00a86b, #009e63);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 600;
-    text-align: center;
-    letter-spacing: 0.05em;
+  main { padding: 0 20px 19px; }
+  header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--eb-rail);
+    height: 104px;
+    margin: 0 -20px 18px;
+    padding: 21px 22px;
+    border-bottom: 1px solid var(--eb-border);
   }
-  .content { padding: 16px 18px; }
-  .status-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
-    padding: 10px 14px;
-    background: #22252d;
-    border-radius: 8px;
-    border: 1px solid #2e323a;
+  .eb-landscape { width: 132px; height: 249px; left: auto; bottom: -77px; z-index: -1; }
+  .eb-landscape::after {
+    position: absolute;
+    content: "";
+    inset: 0;
+    background: linear-gradient(to right,var(--eb-rail), transparent 70%);
   }
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: #555;
-    transition: background 0.3s;
-  }
-  .status-dot.connected { background: #00a86b; box-shadow: 0 0 6px rgba(0,168,107,0.4); }
-  .status-dot.disconnected { background: #ef4444; }
-  .status-text { font-size: 12px; color: #9ca3af; }
-  .section { margin-bottom: 14px; }
-  .section-title {
-    font-size: 11px;
-    font-weight: 600;
-    color: #6b7280;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 8px;
-  }
-  .hotkey {
-    font-family: "Consolas", "Monaco", monospace;
-    font-size: 11px;
-    background: #2c3038;
-    padding: 2px 6px;
-    border-radius: 4px;
-    color: #cdd6e0;
-  }
-  .tip { font-size: 11px; color: #9ca3af; line-height: 1.7; }
-  .footer {
-    padding: 10px 18px;
-    border-top: 1px solid #2e323a;
-    text-align: center;
-    font-size: 10px;
-    color: #555;
-    letter-spacing: 0.03em;
-  }
-  button {
+  .brand, footer, li, .status, #openEditorBtn { display: flex; align-items: center; }
+  .brand { gap: 10px; }
+  .eb-popup[data-eb-theme="dark"] .brand img { filter: brightness(1.5) saturate(.82); }
+  h1 { font-size: 21px; font-weight: 650; letter-spacing: .04em; }
+  .status { margin-top: 10px; gap: 8px; font-size: 12px; color: var(--eb-dim); }
+  .status-dot { width: 7px; height: 7px; background: var(--eb-muted); border-radius: 50%; }
+  .status-dot.connected { background: var(--eb-jade); box-shadow: 0 0 0 3px var(--eb-mint); }
+  .status-dot.connected + span { color: var(--eb-jade); }
+  #openEditorBtn {
     width: 100%;
-    padding: 9px 0;
-    border: 1px solid #00a86b;
-    border-radius: 6px;
-    background: transparent;
-    color: #00a86b;
-    font-size: 13px;
-    font-weight: 500;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    font: 600 14px var(--eb-font);
+    border: 0;
+    border-radius: 10px;
+    background: var(--eb-accent);
+    color: var(--eb-on-accent);
     cursor: pointer;
-    transition: all 0.2s;
-    letter-spacing: 0.02em;
   }
-  button:hover { background: #00a86b; color: #fff; }
-  button:disabled { opacity: 0.35; cursor: not-allowed; border-color: #555; color: #555; }
-  button:disabled:hover { background: transparent; }
+  #openEditorBtn:enabled:hover { background: var(--eb-jade-hover); }
+  button:focus-visible { outline: 2px solid var(--eb-jade); outline-offset: 2px; }
+  #openEditorBtn:disabled { background: var(--eb-soft); color: var(--eb-muted); cursor: default; }
+  h2 { margin: 20px 0 10px; font-size: 12px; font-weight: 500; color: var(--eb-dim); }
+  ul { display: grid; gap: 10px; }
+  li, footer { justify-content: space-between; }
+  li { color: var(--eb-secondary); }
+  kbd { padding: 3px 8px; border: 1px solid var(--eb-input); border-radius: 6px; background: var(--eb-field); font: 12px/1.4 "Segoe UI", sans-serif; color: var(--eb-dim); }
+  footer { padding: 13px 20px; font-size: 11px; color: var(--eb-muted); border-top: 1px solid var(--eb-border); }
+  footer > span { text-align: right; }
+  .eb-theme { background: var(--eb-field); }
+  .eb-theme button[data-mode] { padding: 0 11px; }
 </style>
 </head>
-<body>
-  <div class="header">贰伴</div>
-  <div class="content">
-    <div class="status-row">
-      <div class="status-dot disconnected" id="statusDot"></div>
-      <span class="status-text" id="statusText">检查连接中...</span>
-    </div>
-
-    <div class="section">
-      <button id="openEditorBtn">打开源代码编辑器</button>
-    </div>
-
-    <div class="section">
-      <div class="section-title">快捷键</div>
-      <div class="tip">
-        使用 <span class="hotkey">Ctrl+Shift+E</span>
-        <br>(Mac: <span class="hotkey">Cmd+Shift+E</span>)
-        <br>快速打开/关闭编辑器
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">使用提示</div>
-      <div class="tip">
-        1. 在文章编辑页面使用<br>
-        2. Tab键插入缩进<br>
-        3. Ctrl+F 查找源码<br>
-        4. Ctrl+Enter 快速应用
-      </div>
-    </div>
-  </div>
-  <div class="footer">贰伴 v2.1.0 · 中科院物理所</div>
-
+<body class="eb-popup">
+  <main>
+    <header>
+      <div class="eb-landscape" aria-hidden="true"></div>
+      <div class="brand"><img src="icons/icon64.png" width="32" height="32" alt="">
+      <h1>贰伴</h1></div>
+      <div class="status" role="status"><span class="status-dot" id="statusDot"></span><span id="statusText">正在连接…</span></div>
+    </header>
+    <button id="openEditorBtn" disabled>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></svg>
+      <span id="actionText">打开源码编辑器</span>
+    </button>
+    <h2>常用快捷键</h2>
+    <ul>
+      <li>开关编辑器 <kbd>Ctrl + Shift + E</kbd></li>
+      <li>查找 <kbd>Ctrl + F</kbd></li>
+      <li>查找替换 <kbd>Ctrl + H</kbd></li>
+      <li>应用修改 <kbd>Ctrl + Enter</kbd></li>
+    </ul>
+  </main>
+  <footer><div class="eb-theme"></div><span>中科院物理所<br>v2.10.3</span></footer>
+  <script src="lib/landscape.js"></script>
+  <script src="lib/theme.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

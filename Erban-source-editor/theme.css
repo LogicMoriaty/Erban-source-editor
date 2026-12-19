@@ -1,0 +1,131 @@
+/* Only the extension's own surfaces inherit these colors. */
+:where(.wx-source-overlay,.wx-erban-actions,.wx-source-toast,.eb-popup,.et-ink-panel) {
+  color-scheme: dark;
+  --eb-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --eb-rail: #121926;
+  --eb-panel: #1c2331;
+  --eb-soft: #252e3f;
+  --eb-field: #161e2b;
+  --eb-hover: #303c50;
+  --eb-border: #2e3849;
+  --eb-input: #384457;
+  --eb-text: #f0f4fb;
+  --eb-secondary: #ced7e6;
+  --eb-dim: #a1b0c6;
+  --eb-muted: #8696af;
+  --eb-jade: #65e1c2;
+  --eb-jade-hover: #9df5d6;
+  --eb-mint: #203e40;
+  --eb-highlight: #2b635c;
+  --eb-accent: #5ae2bf;
+  --eb-on-accent: #09352d;
+  --eb-warn: #ffc47a;
+  --eb-warn-bg: #483828;
+  --eb-error: #ff998b;
+  --eb-violet: #beb6ff;
+  --eb-violet-bg: #393653;
+  --eb-shadow: 0 28px 88px #05091670, 0 4px 16px #070c1540;
+  --eb-preview-bg: #131b28;
+  --eb-grid: #99aed318;
+  --eb-code: #151c29;
+  --eb-code-rule: #2b3545;
+  --eb-tag: #ffab96;
+  --eb-attr: #8acaff;
+  --eb-string: #a2e8bc;
+  --eb-comment: #98a5bd;
+  --eb-sky: #1a3457;
+  --eb-mist: #4074a1;
+  --eb-horizon: #a0dedc;
+  --eb-orb: #effff7;
+  --eb-mountain: #22516c;
+  --eb-shore: #0b2439;
+  --eb-glass: #0b1525ab;
+  --eb-toggle: #34445a;
+  --eb-toggle-ink: #e5f5ff;
+  --eb-hairline: #ffffff1a;
+  --eb-scrim: #060b17a6;
+  --eb-radius-sm: 9px;
+  accent-color: var(--eb-jade);
+}
+:where(.wx-source-overlay,.wx-erban-actions,.wx-source-toast,.eb-popup,.et-ink-panel)[data-eb-theme="light"] {
+  color-scheme: light;
+  --eb-rail: #f0f6f6;
+  --eb-panel: #fff;
+  --eb-soft: #f2f6f8;
+  --eb-field: #fbfcfd;
+  --eb-hover: #e8eef2;
+  --eb-border: #e3eaee;
+  --eb-input: #d6dee5;
+  --eb-text: #182635;
+  --eb-secondary: #36485a;
+  --eb-dim: #556a7d;
+  --eb-muted: #6a7e8e;
+  --eb-jade: #007b64;
+  --eb-jade-hover: #066653;
+  --eb-mint: #e0f6ef;
+  --eb-highlight: #98d8c5;
+  --eb-accent: #008368;
+  --eb-on-accent: #fff;
+  --eb-warn: #965617;
+  --eb-warn-bg: #fff2dd;
+  --eb-error: #b53e38;
+  --eb-violet: #6e59bc;
+  --eb-violet-bg: #efebff;
+  --eb-shadow: 0 24px 72px #10284230, 0 4px 15px #112d4520;
+  --eb-preview-bg: #edf2f6;
+  --eb-grid: #57738f22;
+  --eb-code: #fcfdff;
+  --eb-code-rule: #e3e8ef;
+  --eb-tag: #b63255;
+  --eb-attr: #215dae;
+  --eb-string: #147243;
+  --eb-comment: #657187;
+  --eb-sky: #daeff3;
+  --eb-mist: #b6dadd;
+  --eb-horizon: #ffefd9;
+  --eb-orb: #ffaf55;
+  --eb-mountain: #73abaa;
+  --eb-shore: #377475;
+  --eb-glass: #f5faffc9;
+  --eb-toggle: #fff;
+  --eb-toggle-ink: #8e5012;
+  --eb-hairline: #10284216;
+  --eb-scrim: #182a3b5e;
+}
+.eb-landscape { position: absolute; inset: auto 0 0; pointer-events: none; }
+.eb-landscape svg { display: block; width: 100%; height: 100%; }
+.eb-landscape .eb-birds, [data-eb-theme="light"] .eb-landscape .eb-starlight { display: none; }
+[data-eb-theme="light"] .eb-landscape .eb-birds { display: block; }
+.eb-theme {
+  position: relative;
+  display: flex;
+  flex: none;
+  padding: 3px;
+  gap: 3px;
+  background: var(--eb-glass);
+  border: 1px solid var(--eb-hairline);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+}
+.eb-theme button[data-mode] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 31px;
+  padding: 0 8px;
+  flex: 1;
+  gap: 5px;
+  color: var(--eb-dim);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font: 500 12.5px/1 var(--eb-font);
+  cursor: pointer;
+}
+.eb-theme button[data-mode]:hover { color: var(--eb-text); }
+.eb-theme button[data-mode][aria-pressed="true"] {
+  background: var(--eb-toggle);
+  color: var(--eb-toggle-ink);
+  box-shadow: inset 0 1px var(--eb-hairline), 0 2px 5px #0b1b3020;
+  font-weight: 600;
+}

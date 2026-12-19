@@ -1,151 +1,95 @@
 /**
- * 贰伴 ErBan — MAIN world script (injected via <script> tag)
- * Bridges CustomEvents from ISOLATED world to __MP_Editor_JSAPI__
- * Runs in the page's JavaScript context, can access WeChat's native API
+ * 贰伴 — MAIN world bridge for the WeChat article body.
  */
 (function () {
   'use strict';
 
-  if (window.__erban_bridge_loaded) return;
+  if (window.__erban_bridge_loaded || !/appmsg_edit/.test(window.location.href)) return;
   window.__erban_bridge_loaded = true;
 
-  if (!/appmsg_edit/.test(window.location.href)) return;
-
-  var REQ_EVENT = 'wx-source-editor-req';
-  var RES_EVENT = 'wx-source-editor-resp';
-
-  function getEditorContent() {
-    if (window.__MP_Editor_JSAPI__) {
-      return new Promise(function (resolve, reject) {
-        var settled = false;
-        try {
-          window.__MP_Editor_JSAPI__.invoke({
-            apiName: 'mp_editor_get_content',
-            sucCb: function (res) {
-              if (settled) return;
-              settled = true;
-              resolve(typeof res === 'string' ? res : (res.content || res.html || JSON.stringify(res)));
-            },
-            errCb: function (err) {
-              if (settled) return;
-              settled = true;
-              reject(err);
-            }
-          });
-          setTimeout(function () {
-            if (!settled) {
-              settled = true;
-              resolve(getContentFallback());
-            }
-          }, 4000);
-        } catch (e) {
-          if (!settled) { settled = true; reject(e); }
-        }
-      });
+  function getArticleBody() {
+    var excluded='#title,#js_title,#js_digest,#author,[name=title],.wx-source-overlay,[role=dialog],.edui-editor-toolbarbox';
+    var pm = document.querySelector('#js_appmsg_editor .ProseMirror, #edui1 .ProseMirror');
+    if (pm?.closest?.(excluded)) pm=null;
+    if (!pm) {
+      var targets='#js_appmsg_editor [contenteditable="true"],#edui1 [contenteditable="true"],#ueditor_0[contenteditable="true"],.edui-body-container[contenteditable="true"],.ProseMirror[contenteditable="true"]';
+      var candidates=Array.from(document.querySelectorAll(targets)).filter(el=>!el.closest(excluded));
+      if (candidates.length===1) pm=candidates[0];
     }
-    return Promise.resolve(getContentFallback());
+    if (pm) return pm;
+    var iframe = document.getElementById('ueditor_0') || document.querySelector('iframe[id^="ueditor_"],#js_appmsg_editor iframe,#edui1 iframe,.edui-editor-iframeholder iframe');
+    if (iframe && iframe.contentDocument && iframe.contentDocument.body) {
+      var doc=iframe.contentDocument;
+      if (doc.body.isContentEditable || doc.designMode==='on') return doc.body;
+      var host=doc.querySelector('.ProseMirror[contenteditable="true"],[contenteditable="true"]');
+      if (host) return host;
+    }
+    var body = document.querySelector('#js_content[contenteditable="true"], #js_editor[contenteditable="true"]');
+    if (!body) throw new Error('未找到正文编辑区，请等待文章加载完成后重试');
+    return body;
   }
 
-  function getContentFallback() {
-    var pm = document.querySelector('.ProseMirror');
-    if (pm && pm.innerHTML) return pm.innerHTML;
-    var ce = document.querySelector('[contenteditable="true"]');
-    if (ce && ce.innerHTML && ce.innerHTML.trim()) return ce.innerHTML;
-    try {
-      var iframe = document.getElementById('ueditor_0');
-      if (iframe && iframe.contentDocument && iframe.contentDocument.body) {
-        return iframe.contentDocument.body.innerHTML;
+  function invoke(apiName, params) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () {
+        reject(new Error('微信编辑器响应超时，请核对正文后再试'));
+      }, 4000);
+      function fail(err) {
+        clearTimeout(timer);
+        reject(new Error(err && (err.message || err.errMsg) || (typeof err === 'string' && err) || '微信编辑器操作失败'));
       }
-    } catch (e) { /* cross-origin */ }
-    return '';
+      var request = {
+        apiName: apiName,
+        sucCb: function (result) {
+          clearTimeout(timer);
+          if (result === false || (result && result.success === false)) return fail(result);
+          resolve(result);
+        },
+        errCb: fail
+      };
+      if (params) request.apiParam = params;
+      try { window.__MP_Editor_JSAPI__.invoke(request); } catch (err) { fail(err); }
+    });
   }
 
-  function setEditorContent(html) {
+  async function getEditorContent() {
+    if (!window.__MP_Editor_JSAPI__) return getArticleBody().innerHTML;
+    var res = await invoke('mp_editor_get_content');
+    if (typeof res === 'string') return res;
+    if (res && typeof res.content === 'string') return res.content;
+    if (res && typeof res.html === 'string') return res.html;
+    throw new Error('微信未返回可识别的正文');
+  }
+
+  async function setEditorContent(html, expected) {
+    if (typeof html !== 'string') throw new Error('正文格式无效');
+    if (typeof expected === 'string' && await getEditorContent() !== expected) {
+      throw new Error('正文已变动，请先备份当前修改，再重新打开文章');
+    }
     if (window.__MP_Editor_JSAPI__) {
-      return new Promise(function (resolve, reject) {
-        var settled = false;
-        try {
-          window.__MP_Editor_JSAPI__.invoke({
-            apiName: 'mp_editor_set_content',
-            apiParam: { content: html },
-            sucCb: function (res) {
-              if (settled) return;
-              settled = true;
-              resolve(res);
-            },
-            errCb: function (err) {
-              if (settled) return;
-              settled = true;
-              reject(err);
-            }
-          });
-          setTimeout(function () {
-            if (!settled) {
-              settled = true;
-              resolve(setContentFallback(html));
-            }
-          }, 4000);
-        } catch (e) {
-          if (!settled) { settled = true; reject(e); }
-        }
-      });
+      await invoke('mp_editor_set_content', { content: html });
+      return;
     }
-    return Promise.resolve(setContentFallback(html));
+    var body = getArticleBody();
+    body.innerHTML = html;
+    body.dispatchEvent(new Event('input', { bubbles: true }));
+    body.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  function setContentFallback(html) {
-    var pm = document.querySelector('.ProseMirror');
-    if (pm) {
-      pm.innerHTML = html;
-      pm.dispatchEvent(new Event('input', { bubbles: true }));
-      pm.dispatchEvent(new Event('change', { bubbles: true }));
-      return { success: true, method: 'prosemirror' };
-    }
-    var ce = document.querySelector('[contenteditable="true"]');
-    if (ce) {
-      ce.innerHTML = html;
-      ce.dispatchEvent(new Event('input', { bubbles: true }));
-      return { success: true, method: 'contenteditable' };
-    }
-    try {
-      var iframe = document.getElementById('ueditor_0');
-      if (iframe && iframe.contentDocument && iframe.contentDocument.body) {
-        iframe.contentDocument.body.innerHTML = html;
-        return { success: true, method: 'iframe' };
-      }
-    } catch (e) { /* cross-origin */ }
-    return { success: false, error: 'No editable element found' };
-  }
-
-  window.addEventListener(REQ_EVENT, function (e) {
+  window.addEventListener('wx-source-editor-req', async function (e) {
     var detail = e.detail;
-    if (!detail || !detail.type || !detail.requestId) return;
-    var requestId = detail.requestId;
-
-    function respond(type, data) {
-      window.dispatchEvent(new CustomEvent(RES_EVENT, {
-        detail: { type: type, requestId: requestId, data: data }
-      }));
+    if (!detail || !detail.requestId) return;
+    var type = detail.type === 'GET_CONTENT' ? 'CONTENT_RESULT' : 'SET_RESULT';
+    var data = { success: true };
+    try {
+      if (detail.type === 'GET_CONTENT') data.html = await getEditorContent();
+      else if (detail.type === 'SET_CONTENT') await setEditorContent(detail.html, detail.expected);
+      else return;
+    } catch (err) {
+      data = { success: false, error: err.message || String(err) };
     }
-
-    switch (detail.type) {
-      case 'GET_CONTENT':
-        getEditorContent().then(
-          function (html) { respond('CONTENT_RESULT', { success: true, html: html }); },
-          function (err) { respond('CONTENT_RESULT', { success: false, error: String(err) }); }
-        );
-        break;
-      case 'SET_CONTENT':
-        setEditorContent(detail.html).then(
-          function (res) { respond('SET_RESULT', { success: true, detail: res }); },
-          function (err) { respond('SET_RESULT', { success: false, error: String(err) }); }
-        );
-        break;
-      case 'PING':
-        respond('PONG', { ready: true });
-        break;
-    }
+    window.dispatchEvent(new CustomEvent('wx-source-editor-resp', {
+      detail: { type: type, requestId: detail.requestId, data: data }
+    }));
   });
-
-  console.log('[贰伴] MAIN bridge ready (injected)');
 })();

@@ -1,8 +1,8 @@
 {
   "name": "erban-source-editor",
-  "version": "2.1.0",
+  "version": "2.10.3",
   "private": true,
-  "description": "微信公众号 HTML 源代码编辑器扩展，支持源码格式化、导入、查找替换、语法高亮和手机式实时预览。",
+  "description": "公众号正文光标处插入公式与参考文献，双击原位修改。支持上下标、转载排版修复、多尺寸预览、结尾模板与历史版本。",
   "scripts": {
     "test": "node --test tests/*.test.js"
   }

@@ -3,19 +3,28 @@
  */
 (function () {
   'use strict';
+  window.ErbanTheme.mount(document.body);
 
   var statusDot = document.getElementById('statusDot');
   var statusText = document.getElementById('statusText');
   var openBtn = document.getElementById('openEditorBtn');
 
-  function setStatus(connected) {
+  if (/Mac/.test(navigator.platform)) {
+    document.querySelectorAll('kbd').forEach(function (key) {
+      key.textContent = key.textContent.replace('Ctrl + H','⌘ + ⌥ + F').replace('Ctrl', '⌘');
+    });
+  }
+
+  function setStatus(connected, dialogOpen, toolOpen, direct) {
+    document.getElementById('actionText').textContent = direct ? '返回微信正文' : toolOpen ? '返回源码编辑器' :
+      dialogOpen ? '关闭源码编辑器' : '打开源码编辑器';
     if (connected) {
       statusDot.className = 'status-dot connected';
-      statusText.textContent = '已连接到编辑器';
+      statusText.textContent = '已连接公众号';
       openBtn.disabled = false;
     } else {
       statusDot.className = 'status-dot disconnected';
-      statusText.textContent = '请在公众号编辑页面使用';
+      statusText.textContent = '请打开公众号编辑页';
       openBtn.disabled = true;
     }
   }
@@ -32,7 +41,7 @@
           setStatus(false);
           return;
         }
-        setStatus(response && response.connected);
+        setStatus(response?.connected, response?.dialogOpen, response?.toolOpen, response?.direct);
       });
     });
   }

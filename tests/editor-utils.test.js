@@ -186,7 +186,7 @@ test('editor surface includes syntax highlighting and find controls', () => {
 test('editor gutter textarea and highlight share exact code metrics', () => {
   const css = fs.readFileSync(path.join(__dirname, '../Erban-source-editor/editor.css'), 'utf8');
 
-  assert.match(css, /--eb-code-font:\s*"JetBrains Mono", "Cascadia Code", "Consolas", "Monaco", monospace/);
+  assert.match(css, /--eb-code-font:\s*"JetBrains Mono", "Cascadia Code", "Consolas", "Menlo", "Monaco", "Liberation Mono", "Noto Sans Mono CJK SC", monospace/);
   assert.match(css, /--eb-code-font-size:\s*13\.5px/);
   assert.match(css, /--eb-code-line-height:\s*22px/);
   assert.match(css, /--eb-code-padding-y:\s*14px/);
