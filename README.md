@@ -1,6 +1,12 @@
-# 贰伴 — 微信公众号 HTML 源代码编辑器
+# 贰伴 · 微信公众号编辑插件
 
-贰伴是一个 Chrome/Edge 浏览器扩展，用于在微信公众平台插入数学公式和参考文献、生成原创和转载结尾、清理文末空行、检查排版、编辑和预览正文 HTML。
+在微信公众号编辑页直接插入数学公式和参考文献，检查转载排版，生成原创或转载结尾。打开 HTML 源码编辑器，还可以清理文末空行、对比不同手机尺寸下的排版，或从本地历史版本找回原稿。
+
+**[下载贰伴 v2.10.3](https://github.com/LogicMoriaty/Erban-source-editor/releases/download/v2.10.3/Erban-source-editor-2.10.3.zip)**　·　[安装说明](#安装)　·　[更新日志](https://github.com/LogicMoriaty/Erban-source-editor/releases/tag/v2.10.3)　·　[下载 1080p 宣传片](https://github.com/LogicMoriaty/Erban-source-editor/releases/download/v2.10.3/Erban-2.10.3-1080p.mp4)
+
+## 52 秒看贰伴
+
+https://github.com/user-attachments/assets/ed71c675-d176-4679-b81c-07bd8d21ed69
 
 ## 编辑页扩展工具栏
 
@@ -144,14 +150,14 @@
 
 Windows、macOS 和 Linux 的桌面版 Chrome 或 Edge 使用同一个扩展包。使用支持 Manifest V3 的近期版本即可。公式渲染器已打包，不需要系统安装 LaTeX。偏好设置、模板和版本快照保存在当前浏览器的本地配置中，换设备时不会自动迁移。
 
-1. 打开浏览器扩展管理页面：
+1. [下载安装包](https://github.com/LogicMoriaty/Erban-source-editor/releases/download/v2.10.3/Erban-source-editor-2.10.3.zip) 并解压，打开浏览器扩展管理页面。
    - Edge：`edge://extensions`
    - Chrome：`chrome://extensions`
 2. 开启“开发人员模式”或“开发者模式”。
 3. 点击“加载解压缩的扩展”或“加载已解压的扩展程序”。
-4. 选择仓库中的 `Erban-source-editor` 文件夹。
+4. 如果下载的是安装包，选择解压后直接包含 `manifest.json` 的文件夹。如果下载的是仓库源码，选择其中的 `Erban-source-editor` 文件夹。
 
-使用扩展安装包时，请先解压，选择直接包含 `manifest.json` 的目录。若已加载旧版，更新原目录后在扩展管理页点击重新加载，再刷新公众号编辑页。请先保存手头的草稿。
+更新旧版前请先保存草稿。将新版文件解压到原扩展目录，在扩展管理页点击「重新加载」，再刷新公众号编辑页。
 
 ## 使用
 
